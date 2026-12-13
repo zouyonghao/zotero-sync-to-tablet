@@ -39,7 +39,7 @@ function onShutdown(): void {
   addon.data.dialog?.window?.close();
   // Remove addon object
   addon.data.alive = false;
-  delete Zotero[config.addonInstance];
+  delete (Zotero as unknown as Record<string, unknown>)[config.addonInstance];
 }
 
 // Add your hooks here. For element click, etc.

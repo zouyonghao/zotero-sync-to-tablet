@@ -35,11 +35,12 @@ export class SyncToTablet {
               ztoolkit.log(item.id + "Not a File attachment!");
             }
           } else {
-            item.getAttachments().forEach((attachment) => {
-              if (!Zotero.Items.get(attachment).getFilePath()) {
+            item.getAttachments().forEach((attachment: number) => {
+              const attachmentItem = Zotero.Items.get(attachment);
+              if (attachmentItem === false || !attachmentItem.getFilePath()) {
                 return;
               }
-              copyFileToDirectory(Zotero.Items.get(attachment));
+              copyFileToDirectory(attachmentItem);
             })
           }
         }
@@ -80,11 +81,12 @@ export class SyncToTablet {
               ztoolkit.log(item.id + "Not a File attachment!");
             }
           } else {
-            item.getAttachments().forEach((attachment) => {
-              if (!Zotero.Items.get(attachment).getFilePath()) {
+            item.getAttachments().forEach((attachment: number) => {
+              const attachmentItem = Zotero.Items.get(attachment);
+              if (attachmentItem === false || !attachmentItem.getFilePath()) {
                 return;
               }
-              storeFileToItem(Zotero.Items.get(attachment));
+              storeFileToItem(attachmentItem);
             })
           }
         }
