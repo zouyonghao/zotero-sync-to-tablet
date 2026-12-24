@@ -29,6 +29,22 @@ async function onMainWindowLoad(win: Window): Promise<void> {
   await Zotero.Promise.delay(1000);
 }
 
+async function onLibraryViewLoad({
+  window,
+  libraryView,
+}: {
+  window: Window;
+  libraryView: any;
+}): Promise<void> {
+  if (!libraryView?.loaded) {
+    return;
+  }
+  SyncToTablet.registerSendToTablet();
+  SyncToTablet.registerRetrieveFromTablet();
+}
+
+function onLibraryViewUnload(): void {}
+
 async function onMainWindowUnload(win: Window): Promise<void> {
   ztoolkit.unregisterAll();
   addon.data.dialog?.window?.close();
@@ -51,4 +67,6 @@ export default {
   onShutdown,
   onMainWindowLoad,
   onMainWindowUnload,
+  onLibraryViewLoad,
+  onLibraryViewUnload,
 };

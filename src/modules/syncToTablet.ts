@@ -4,6 +4,17 @@ import { getPref } from "../utils/prefs";
 import { getSeparator } from "../utils/path";
 
 export class SyncToTablet {
+  private static getSelectedItems(event?: Event): Zotero.Item[] {
+    const win = event?.currentTarget
+      ? (event.currentTarget as Element).ownerDocument.defaultView
+      : undefined;
+    const zoteroPane = win
+      ? (win as any).ZoteroPane
+      : ztoolkit.getGlobal("ZoteroPane");
+
+    return zoteroPane?.getSelectedItems?.() ?? [];
+  }
+
   static registerPrefs() {
     Zotero.PreferencePanes.register({
       pluginID: config.addonID,
@@ -20,12 +31,16 @@ export class SyncToTablet {
       tag: "menuitem",
       id: "zotero-sync-to-tablet-send",
       label: getString("send-label"),
-      commandListener: () => {
+      commandListener: (event) => {
         if (getPref("directory") === undefined || getPref("directory") === "") {
-          Zotero.alert(window, "Error", "Please set the directory in the preferences first.");
+          Zotero.alert(
+            window,
+            "Error",
+            "Please set the directory in the preferences first.",
+          );
           return;
         }
-        for (const item of ztoolkit.getGlobal("ZoteroPane").getSelectedItems()) {
+        for (const item of SyncToTablet.getSelectedItems(event)) {
           // ztoolkit.log(item);
           if (item.isAttachment()) {
             if (item.isFileAttachment()) {
@@ -41,7 +56,7 @@ export class SyncToTablet {
                 return;
               }
               copyFileToDirectory(attachmentItem);
-            })
+            });
           }
         }
       },
@@ -50,12 +65,17 @@ export class SyncToTablet {
 
     function copyFileToDirectory(item: Zotero.Item) {
       const filePath = item.getFilePath();
-      if (typeof filePath === 'string') {
+      if (typeof filePath === "string") {
         const fileName = PathUtils.filename(filePath);
         ztoolkit.log("File Path: " + filePath);
         ztoolkit.log("File Name: " + fileName);
-        Zotero.File.removeIfExists(getPref("directory") + getSeparator() + fileName);
-        Zotero.File.copyToUnique(filePath, getPref("directory") + getSeparator() + fileName);
+        Zotero.File.removeIfExists(
+          getPref("directory") + getSeparator() + fileName,
+        );
+        Zotero.File.copyToUnique(
+          filePath,
+          getPref("directory") + getSeparator() + fileName,
+        );
       }
     }
   }
@@ -67,12 +87,16 @@ export class SyncToTablet {
       tag: "menuitem",
       id: "zotero-sync-to-tablet-retrieve",
       label: getString("retrieve-label"),
-      commandListener: () => {
+      commandListener: (event) => {
         if (getPref("directory") === undefined || getPref("directory") === "") {
-          Zotero.alert(window, "Error", "Please set the directory in the preferences first.");
+          Zotero.alert(
+            window,
+            "Error",
+            "Please set the directory in the preferences first.",
+          );
           return;
         }
-        for (const item of ztoolkit.getGlobal("ZoteroPane").getSelectedItems()) {
+        for (const item of SyncToTablet.getSelectedItems(event)) {
           // ztoolkit.log(item);
           if (item.isAttachment()) {
             if (item.isFileAttachment()) {
@@ -87,7 +111,7 @@ export class SyncToTablet {
                 return;
               }
               storeFileToItem(attachmentItem);
-            })
+            });
           }
         }
       },
@@ -111,7 +135,5 @@ export class SyncToTablet {
         }
       });
     }
-
   }
-
 }

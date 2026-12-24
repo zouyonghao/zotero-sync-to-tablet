@@ -13,7 +13,7 @@ interface MenuOptions {
   tag: "menuitem";
   id: string;
   label: string;
-  commandListener: () => void;
+  commandListener: (event?: Event) => void;
   icon?: string;
 }
 
@@ -32,6 +32,9 @@ class MenuManager {
       if (!popup) {
         continue;
       }
+      if (popup.querySelector(`[id="${options.id}"]`)) {
+        continue;
+      }
 
       const menuitem = this.ui.createElement(win.document, "menuitem", {
         attributes: {
@@ -42,7 +45,7 @@ class MenuManager {
         listeners: [
           {
             type: "command",
-            listener: () => options.commandListener(),
+            listener: (event: Event) => options.commandListener(event),
           },
         ],
       });
@@ -88,6 +91,6 @@ function initZToolkit(_ztoolkit: ReturnType<typeof createZToolkit>) {
   _ztoolkit.basicOptions.api.pluginID = config.addonID;
   _ztoolkit.ProgressWindow.setIconURI(
     "default",
-    `chrome://${config.addonRef}/content/icons/favicon.png`,
+    `chrome://${config.addonRef}/content/icons/favicon.jpg`,
   );
 }
